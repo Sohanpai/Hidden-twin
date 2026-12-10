@@ -4,6 +4,12 @@ The project follows an **iterative-incremental** process model: four working inc
 
 ![Iterative-incremental process model](../diagrams/process-model.png)
 
+## Project board
+
+Tasks are tracked on the [Hidden Twin - CCA Project Board](https://github.com/users/Sohanpai/projects/5) (GitHub Projects). Each card is a repository issue (#5 to #26) with an owner label and a milestone (M1 to M5).
+
+![Project board, 10 Dec 2026](project-board.jpg)
+
 ## Increments
 
 | Increment | Goal | Demonstrable output |
