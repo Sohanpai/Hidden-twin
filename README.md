@@ -4,6 +4,17 @@ Search a crowded destination (say, Coorg in late December) and Hidden Twin forec
 crowded it will be on your dates, then suggests lesser-known places that feel similar
 (scenery, activities, climate) but have spare capacity.
 
+CCA Team Project, Software Engineering, BMS Institute of Technology and Management (December 2026).
+
+## Team
+
+| Name | USN | Role |
+| --- | --- | --- |
+| Vansh Raj Sharma | 1TD24AI180 | Project manager and design lead: requirements, process model, project board, DFDs, sequence diagram, report |
+| Sohan Pai | 1TD24AI169 | ML lead and repository maintainer: synthetic data generator, LightGBM crowd forecaster, GitHub repository |
+| Satyam Chauhan | 1TD24AI161 | Retrieval and ranking: CLIP / TF-IDF embeddings, FAISS index, load-aware re-ranker, image fetcher |
+| Aditya Kumar | 1TD24AI013 | Front end, testing and evaluation: Streamlit app, evaluation script, test cases, slides |
+
 ## How it works
 
 | Module | File | What it does |
@@ -35,11 +46,20 @@ streamlit run app.py
 
 ## Results on the synthetic data (lite backend)
 
-Held-out year (Oct 2025 to Sep 2026), 35 places:
+Run of `python run_all.py --lite` on 9 December 2026. Held-out year 1 Oct 2025 to 30 Sep 2026, 35 places (12,775 place-days):
 
-- Crowd forecast: MAE 6.8, MAPE 15.4%, capacity-label accuracy 73.9% (seasonal-profile baseline MAE 7.2)
-- Retrieval precision@3 (TF-IDF): 0.64; rerun with `--backend clip` for the multimodal number
-- Christmas week: average crowd drop to the top twin 16.8 points; Gini of visits 0.59 to 0.42 if 40% of users accept
+| Measure | Result |
+| --- | --- |
+| Crowd forecast MAE (LightGBM) | 6.91 crowd points |
+| Seasonal-profile baseline MAE | 7.54 crowd points |
+| Forecast MAPE | 15.5% |
+| Capacity-label accuracy | 73.4% |
+| Retrieval precision@3 (TF-IDF, 11 gold queries) | 0.64 |
+| Average crowd drop, query to top twin (24–31 Dec 2026) | 14.9 points |
+| Gini of visits, before to after (40% accept rate, 5,000 simulated tourists) | 0.594 to 0.427 |
+| Busiest place's share of visits, before to after | 8.9% to 7.3% |
+
+Rerun with `--backend clip` for the multimodal retrieval number.
 
 ## Data
 
@@ -48,6 +68,25 @@ Held-out year (Oct 2025 to Sep 2026), 35 places:
   (state tourism monthly footfall x daily Google Trends interest) using the same columns:
   `place_id, date, crowd, rain_mm`.
 - `data/images/`: photos pulled from Wikimedia Commons by `src/fetch_images.py`. Check licences before publishing.
+
+## Repository layout
+
+```
+Hidden-twin/
+├── README.md          project purpose, team, setup, results
+├── requirements.txt   Python dependencies
+├── run_all.py         one-command pipeline
+├── app.py             Streamlit front end
+├── src/               config, calendar features, data generator, crowd model,
+│                      image fetcher, embeddings, index, ranker, evaluation
+├── data/              places.csv, crowd_history.csv
+├── artifacts/         trained crowd model and place embeddings
+├── requirements/      functional and non-functional requirements, stakeholders
+├── planning/          process model, increments, schedule, RACI, risks
+├── diagrams/          DFDs, sequence diagram, architecture, Gantt chart
+├── report/            CCA team project report (PDF)
+└── presentation/      final presentation slides
+```
 
 ## Useful commands
 
