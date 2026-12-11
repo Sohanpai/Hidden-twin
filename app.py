@@ -14,93 +14,132 @@ from src.ranker import HiddenTwin, Weights
 st.set_page_config(page_title="Hidden Twin", page_icon="🧭", layout="wide")
 
 # ---------------------------------------------------------------- palette
-INK = "#14261F"        # deep forest text
-FOREST = "#1F4D3A"
-MOSS = "#3E7C5A"
-MIST = "#F3F6F1"
-LINE = "#DCE5DD"
-MUTED = "#5E6E66"
-LABEL_COLORS = {"low": "#2E8B57", "moderate": "#C9A227", "high": "#E07B39", "overloaded": "#C0392B"}
-TWIN_COLORS = ["#2E8B57", "#3A86A8", "#7A6FBE", "#B5803A", "#4F9D8F", "#8E6C8A", "#5C8D3E", "#A85C5C"]
+WINE = "#7B1E2B"        # burgundy, the brand colour
+WINE_DEEP = "#3E0D16"
+BLACK = "#111111"
+GOLD = "#C9A96E"        # champagne accent
+INK = "#1A1416"
+IVORY = "#FAF7F4"
+LINE = "#ECE3E0"
+MUTED = "#6F6567"
+LABEL_COLORS = {"low": "#5E8C6A", "moderate": "#C9A96E", "high": "#C2703D", "overloaded": "#9E1B32"}
+TWIN_COLORS = ["#C9A96E", "#5E8C6A", "#4C6A92", "#8C6A9E", "#B5835A", "#3F8A8C", "#A0526B", "#6B7B3A"]
 REGION_GRADIENTS = {
-    "hill": ("#2F6B4F", "#9CC5A1"), "beach": ("#1F6F8B", "#9ED8DB"), "heritage": ("#8A5A2B", "#E3C08D"),
-    "backwater": ("#22706B", "#A7D7C5"), "monsoon_hill": ("#2B5D5A", "#8FC1B5"),
-    "wildlife": ("#4A5D23", "#B9C98A"),
+    "hill": ("#22080D", "#8A2E3B"), "monsoon_hill": ("#121212", "#6E2A35"), "beach": ("#1A1A1A", "#A0525E"),
+    "heritage": ("#2E140B", "#B08A57"), "backwater": ("#141414", "#5C3A44"), "wildlife": ("#1B1710", "#7A6A45"),
 }
 
 st.markdown(f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+:root {{ --ease: cubic-bezier(.22,.8,.24,1); }}
 html, body, [class*="css"], .stMarkdown, .stText, label, input, button {{ font-family: 'Inter', sans-serif; }}
-.stApp {{ background: {MIST}; }}
+.stApp {{ background: {IVORY}; }}
 .block-container {{ padding-top: 3.2rem; max-width: 1250px; }}
 #MainMenu, footer, [data-testid="stToolbar"] {{ visibility: hidden; }}
 header[data-testid="stHeader"] {{ background: transparent; }}
-[data-testid="stPlotlyChart"] {{ background: white; border: 1px solid {LINE}; border-radius: 18px; padding: 6px; overflow: hidden; }}
 
-section[data-testid="stSidebar"] {{ background: {FOREST}; }}
-section[data-testid="stSidebar"] * {{ color: #EAF2EC !important; }}
+/* ---------- motion ---------- */
+@keyframes rise   {{ from {{ opacity: 0; transform: translateY(14px); }} to {{ opacity: 1; transform: none; }} }}
+@keyframes fade   {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
+@keyframes grow   {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
+@keyframes drift  {{ 0% {{ background-position: 0% 50%; }} 50% {{ background-position: 100% 50%; }} 100% {{ background-position: 0% 50%; }} }}
+@keyframes float  {{ 0%,100% {{ transform: translate(0,0); }} 50% {{ transform: translate(-18px,14px); }} }}
+@keyframes ring   {{ 0% {{ box-shadow: 0 0 0 0 rgba(158,27,50,.45); }} 70% {{ box-shadow: 0 0 0 7px rgba(158,27,50,0); }}
+                     100% {{ box-shadow: 0 0 0 0 rgba(158,27,50,0); }} }}
+@keyframes sheen  {{ from {{ transform: translateX(-120%) skewX(-18deg); }} to {{ transform: translateX(260%) skewX(-18deg); }} }}
+.rise {{ opacity: 0; animation: rise .7s var(--ease) forwards; }}
+@media (prefers-reduced-motion: reduce) {{ *, *:before, *:after {{ animation: none !important; transition: none !important;
+  opacity: 1 !important; }} }}
+
+[data-testid="stPlotlyChart"], [data-testid="stDeckGlJsonChart"] {{ background: white; border: 1px solid {LINE};
+  border-radius: 18px; padding: 6px; overflow: hidden; animation: fade .9s ease both; }}
+
+/* ---------- sidebar ---------- */
+section[data-testid="stSidebar"] {{ background: {BLACK}; border-right: 1px solid #2A1A1D; }}
+section[data-testid="stSidebar"] * {{ color: #EFE7E4 !important; }}
 section[data-testid="stSidebar"] [data-baseweb="select"] > div,
 section[data-testid="stSidebar"] [data-baseweb="input"],
 section[data-testid="stSidebar"] [data-baseweb="input"] > div,
-section[data-testid="stSidebar"] input {{ background: rgba(255,255,255,.10) !important;
-  border-color: rgba(255,255,255,.28) !important; -webkit-text-fill-color: #FFFFFF !important; }}
+section[data-testid="stSidebar"] input {{ background: rgba(255,255,255,.06) !important;
+  border-color: rgba(201,169,110,.35) !important; -webkit-text-fill-color: #FFFFFF !important; }}
 section[data-testid="stSidebar"] [data-baseweb="select"] > div *,
 section[data-testid="stSidebar"] [data-baseweb="input"] > div * {{ background-color: transparent !important; }}
 section[data-testid="stSidebar"] [data-testid="stDateInput"] > div > div,
-section[data-testid="stSidebar"] [data-testid="stSelectbox"] > div > div {{ background: rgba(255,255,255,.10) !important;
-  border-radius: 10px; }}
-section[data-testid="stSidebar"] svg {{ fill: #EAF2EC !important; }}
-section[data-testid="stSidebar"] h2 {{ font-family: 'Fraunces', serif; font-weight: 600; }}
+section[data-testid="stSidebar"] [data-testid="stSelectbox"] > div > div {{ background: rgba(255,255,255,.06) !important;
+  border-radius: 10px; transition: border-color .25s ease; }}
+section[data-testid="stSidebar"] [data-testid="stSelectbox"] > div > div:hover,
+section[data-testid="stSidebar"] [data-testid="stDateInput"] > div > div:hover {{ border-color: {GOLD} !important; }}
+section[data-testid="stSidebar"] svg {{ fill: #EFE7E4 !important; }}
+section[data-testid="stSidebar"] h2 {{ font-family: 'Playfair Display', serif; font-weight: 600; color: {GOLD} !important; }}
 
-.hero {{ background: linear-gradient(120deg, {FOREST} 0%, {MOSS} 100%); border-radius: 22px;
-         padding: 30px 36px; color: white; margin-bottom: 22px; position: relative; overflow: hidden; }}
-.hero:after {{ content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px;
-               border-radius: 50%; background: rgba(255,255,255,.07); }}
-.hero h1 {{ font-family: 'Fraunces', serif; font-size: 2.6rem; margin: 0; color: white; letter-spacing: -.5px; }}
-.hero p {{ margin: 6px 0 0; font-size: 1.05rem; opacity: .9; }}
-.pill {{ display: inline-block; background: rgba(255,255,255,.16); border-radius: 999px; padding: 4px 12px;
-         font-size: .78rem; margin-top: 14px; margin-right: 6px; }}
+/* ---------- hero ---------- */
+.hero {{ background: linear-gradient(120deg, {BLACK} 0%, {WINE_DEEP} 45%, {WINE} 100%); background-size: 220% 220%;
+         animation: drift 16s ease infinite, rise .8s var(--ease) both; border-radius: 22px;
+         padding: 32px 38px; color: white; margin-bottom: 22px; position: relative; overflow: hidden; }}
+.hero:before {{ content: ""; position: absolute; right: -40px; top: -70px; width: 280px; height: 280px; border-radius: 50%;
+                background: radial-gradient(circle, rgba(201,169,110,.28), rgba(201,169,110,0) 70%);
+                animation: float 9s ease-in-out infinite; }}
+.hero h1 {{ font-family: 'Playfair Display', serif; font-size: 2.8rem; margin: 0; color: white; letter-spacing: -.3px; }}
+.hero .rule {{ width: 72px; height: 2px; background: {GOLD}; margin: 12px 0 10px; transform-origin: left;
+               animation: grow .9s .25s var(--ease) both; }}
+.hero p {{ margin: 0; font-size: 1.05rem; opacity: .88; animation: fade 1s .35s ease both; }}
+.pill {{ display: inline-block; border: 1px solid rgba(201,169,110,.45); color: #F3E6CF; border-radius: 999px;
+         padding: 4px 12px; font-size: .78rem; margin-top: 16px; margin-right: 6px; animation: fade .8s ease both; }}
 
-.stat {{ background: white; border: 1px solid {LINE}; border-radius: 18px; padding: 18px 20px; min-height: 142px; }}
-.stat .k {{ color: {MUTED}; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }}
-.stat .v {{ font-family: 'Fraunces', serif; font-size: 2.1rem; color: {INK}; line-height: 1.15; margin-top: 4px; }}
+/* ---------- cards ---------- */
+.stat {{ background: white; border: 1px solid {LINE}; border-radius: 18px; padding: 18px 20px; min-height: 142px;
+         transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s; }}
+.stat:hover {{ transform: translateY(-3px); box-shadow: 0 14px 30px rgba(62,13,22,.08); border-color: #DCC9C4; }}
+.stat .k {{ color: {MUTED}; font-size: .76rem; text-transform: uppercase; letter-spacing: .1em; }}
+.stat .v {{ font-family: 'Playfair Display', serif; font-size: 2.15rem; color: {INK}; line-height: 1.15; margin-top: 4px; }}
 .stat .s {{ color: {MUTED}; font-size: .9rem; margin-top: 2px; }}
-.badge {{ display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: .75rem; font-weight: 600;
-          color: white; vertical-align: middle; }}
-.bar {{ height: 8px; border-radius: 99px; background: #E8EEE9; overflow: hidden; margin-top: 10px; }}
-.bar > div {{ height: 100%; border-radius: 99px; }}
+.badge {{ display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: .72rem; font-weight: 600;
+          color: white; vertical-align: middle; letter-spacing: .02em; }}
+.badge.overloaded {{ animation: ring 2.2s ease-out infinite; }}
+.bar {{ height: 6px; border-radius: 99px; background: #F1EAE8; overflow: hidden; margin-top: 12px; }}
+.bar > div {{ height: 100%; border-radius: 99px; transform-origin: left; animation: grow 1.1s .2s var(--ease) both; }}
 
-.section {{ font-family: 'Fraunces', serif; font-size: 1.45rem; color: {INK}; margin: 26px 0 10px; }}
-.panel {{ background: white; border: 1px solid {LINE}; border-radius: 18px; padding: 8px 10px 2px; }}
+.section {{ font-family: 'Playfair Display', serif; font-size: 1.5rem; color: {INK}; margin: 30px 0 12px; }}
+.section:after {{ content: ""; display: block; width: 36px; height: 2px; background: {WINE}; margin-top: 8px;
+                  transform-origin: left; animation: grow .8s .15s var(--ease) both; }}
 
 .twin {{ background: white; border: 1px solid {LINE}; border-radius: 18px; overflow: hidden; margin-bottom: 18px;
-         transition: transform .15s ease, box-shadow .15s ease; }}
-.twin:hover {{ transform: translateY(-2px); box-shadow: 0 10px 26px rgba(20,38,31,.10); }}
-.twin .img {{ height: 150px; background-size: cover; background-position: center; position: relative; }}
-.twin .rank {{ position: absolute; left: 14px; top: 14px; background: white; color: {INK}; border-radius: 999px;
-               padding: 3px 11px; font-weight: 600; font-size: .8rem; }}
-.twin .drop {{ position: absolute; right: 14px; top: 14px; background: {LABEL_COLORS['low']}; color: white;
-               border-radius: 999px; padding: 3px 11px; font-weight: 600; font-size: .8rem; }}
-.twin .region {{ position: absolute; left: 14px; bottom: 12px; color: white; font-size: .78rem; opacity: .9;
-                 text-transform: uppercase; letter-spacing: .08em; }}
+         transition: transform .4s var(--ease), box-shadow .4s var(--ease); }}
+.twin:hover {{ transform: translateY(-4px); box-shadow: 0 18px 38px rgba(62,13,22,.12); }}
+.twin .img {{ height: 150px; position: relative; overflow: hidden; }}
+.twin .ph {{ position: absolute; inset: 0; background-size: cover; background-position: center;
+             transition: transform 1.2s var(--ease); }}
+.twin:hover .ph {{ transform: scale(1.06); }}
+.twin .img:after {{ content: ""; position: absolute; top: 0; left: 0; width: 40%; height: 100%;
+                    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.14), rgba(255,255,255,0));
+                    transform: translateX(-120%) skewX(-18deg); }}
+.twin:hover .img:after {{ animation: sheen 1.1s var(--ease); }}
+.twin .rank {{ position: absolute; left: 14px; top: 14px; background: rgba(17,17,17,.55); color: {GOLD};
+               border: 1px solid rgba(201,169,110,.6); border-radius: 999px; padding: 3px 11px; font-weight: 600;
+               font-size: .78rem; backdrop-filter: blur(4px); }}
+.twin .drop {{ position: absolute; right: 14px; top: 14px; background: white; color: {WINE};
+               border-radius: 999px; padding: 3px 11px; font-weight: 600; font-size: .78rem; }}
+.twin .region {{ position: absolute; left: 14px; bottom: 12px; color: #F3E6CF; font-size: .74rem;
+                 text-transform: uppercase; letter-spacing: .14em; }}
 .twin .body {{ padding: 16px 18px 18px; }}
-.twin h3 {{ font-family: 'Fraunces', serif; font-size: 1.3rem; margin: 0; color: {INK}; }}
+.twin h3 {{ font-family: 'Playfair Display', serif; font-size: 1.35rem; margin: 0; color: {INK}; }}
 .twin .state {{ color: {MUTED}; font-size: .85rem; margin-bottom: 8px; }}
-.twin .desc {{ color: #33433B; font-size: .92rem; line-height: 1.45; }}
-.chip {{ display: inline-block; background: #E6F1E9; color: {FOREST}; border-radius: 999px; padding: 3px 10px;
-         font-size: .76rem; margin: 8px 6px 0 0; }}
-.cmp {{ display: grid; grid-template-columns: 78px 1fr 34px; gap: 6px 10px; align-items: center;
+.twin .desc {{ color: #3A3133; font-size: .92rem; line-height: 1.5; }}
+.chip {{ display: inline-block; background: #F6EEEC; color: {WINE}; border-radius: 999px; padding: 3px 10px;
+         font-size: .75rem; margin: 8px 6px 0 0; transition: background .25s ease, color .25s ease; }}
+.chip:hover {{ background: {WINE}; color: white; }}
+.cmp {{ display: grid; grid-template-columns: 96px 1fr 34px; gap: 6px 10px; align-items: center;
         font-size: .8rem; color: {MUTED}; margin-top: 14px; }}
 .cmp .bar {{ margin-top: 0; }}
 .meta {{ display: flex; gap: 18px; margin-top: 14px; padding-top: 12px; border-top: 1px solid {LINE};
          font-size: .82rem; color: {MUTED}; }}
 .meta b {{ color: {INK}; font-weight: 600; }}
-.empty {{ background: #FFF6EC; border: 1px solid #F1D9B8; border-radius: 16px; padding: 18px 20px; color: #7A4B12; }}
-.tip {{ background: white; border: 1px solid {LINE}; border-radius: 16px; padding: 14px 20px; margin-top: 16px;
-        color: #33433B; font-size: .95rem; }}
-.tip .tipk {{ font-weight: 600; color: {FOREST}; margin-right: 6px; }}
-.foot {{ color: {MUTED}; font-size: .8rem; text-align: center; margin: 30px 0 10px; }}
+.empty {{ background: #FBF1EF; border: 1px solid #EBCFCB; border-radius: 16px; padding: 18px 20px; color: {WINE_DEEP}; }}
+.tip {{ background: {BLACK}; border-radius: 16px; padding: 14px 20px; margin-top: 16px; color: #EFE7E4; font-size: .95rem; }}
+.tip b {{ color: white; }}
+.tip .tipk {{ font-weight: 600; color: {GOLD}; margin-right: 6px; }}
+.foot {{ color: {MUTED}; font-size: .8rem; text-align: center; margin: 30px 0 10px; letter-spacing: .02em; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -124,7 +163,7 @@ def bar(value, color):
 
 
 def badge(label):
-    return f'<span class="badge" style="background:{LABEL_COLORS[label]}">{label}</span>'
+    return f'<span class="badge {label}" style="background:{LABEL_COLORS[label]}">{label}</span>'
 
 
 def q_needs_help(query):
@@ -161,6 +200,7 @@ n_famous = int(places["famous"].sum())
 st.markdown(f"""
 <div class="hero">
   <h1>Hidden Twin</h1>
+  <div class="rule"></div>
   <p>Find a place that feels like the one you want, without the crowd.</p>
   <span class="pill">{len(places)} destinations in {places['state'].nunique()} states</span>
   <span class="pill">{len(places) - n_famous} hidden gems</span>
@@ -170,21 +210,21 @@ st.markdown(f"""
 # ---------------------------------------------------------------- stat cards
 c1, c2, c3 = st.columns(3, gap="medium")
 qc = LABEL_COLORS[q["label"]]
-c1.markdown(f"""<div class="stat"><div class="k">{html.escape(q['name'])} on your dates</div>
+c1.markdown(f"""<div class="stat rise" style="animation-delay:.10s"><div class="k">{html.escape(q['name'])} on your dates</div>
   <div class="v">{q['crowd']:.0f}<span style="font-size:1rem;color:{MUTED}"> / 100</span> {badge(q['label'])}</div>
   {bar(q['crowd'], qc)}</div>""", unsafe_allow_html=True)
 if len(twins):
     best = twins.iloc[0]
-    c2.markdown(f"""<div class="stat"><div class="k">Best twin</div>
+    c2.markdown(f"""<div class="stat rise" style="animation-delay:.18s"><div class="k">Best twin</div>
       <div class="v">{html.escape(best['name'])}</div>
       <div class="s">{html.escape(best['state'])} · {best['distance_km']} km away</div></div>""", unsafe_allow_html=True)
-    c3.markdown(f"""<div class="stat"><div class="k">Crowd you avoid</div>
+    c3.markdown(f"""<div class="stat rise" style="animation-delay:.26s"><div class="k">Crowd you avoid</div>
       <div class="v" style="color:{LABEL_COLORS['low']}">−{best['crowd_drop_pct']:.0f}%</div>
       <div class="s">{q['crowd']:.0f} → {best['crowd']:.0f} crowd index</div>
       {bar(best['crowd'], LABEL_COLORS[best['label']])}</div>""", unsafe_allow_html=True)
 
 if quieter:
-    st.markdown(f"""<div class="tip"><span class="tipk">Set on {html.escape(q['name'])}?</span>
+    st.markdown(f"""<div class="tip rise" style="animation-delay:.34s"><span class="tipk">Set on {html.escape(q['name'])}?</span>
       Go <b>{quieter['start']:%d %b} – {quieter['end']:%d %b}</b> instead: forecast crowd
       <b>{quieter['crowd']:.0f}</b> {badge(quieter['label'])} instead of {quieter['current']:.0f}.</div>""",
                 unsafe_allow_html=True)
@@ -198,9 +238,9 @@ colors.update({pid: TWIN_COLORS[i % len(TWIN_COLORS)] for i, pid in enumerate(tw
 
 fig = go.Figure()
 fig.add_hrect(y0=80, y1=100, fillcolor=LABEL_COLORS["overloaded"], opacity=0.06, line_width=0)
-fig.add_vrect(x0=pd.Timestamp(start), x1=pd.Timestamp(end) + pd.Timedelta(hours=23), fillcolor=FOREST,
+fig.add_vrect(x0=pd.Timestamp(start), x1=pd.Timestamp(end) + pd.Timedelta(hours=23), fillcolor=WINE,
               opacity=0.09, line_width=0, annotation_text="your dates", annotation_position="top left",
-              annotation_font=dict(color=FOREST, size=12))
+              annotation_font=dict(color=WINE, size=12))
 for pid, grp in fc.groupby("place_id", sort=False):
     is_q = pid == qid
     fig.add_trace(go.Scatter(
@@ -213,7 +253,7 @@ fig.update_layout(
     height=360, margin=dict(t=30, b=10, l=10, r=10), paper_bgcolor="white", plot_bgcolor="white",
     font=dict(family="Inter, sans-serif", color=INK), hovermode="x unified",
     legend=dict(orientation="h", y=-0.15, x=0, font=dict(size=12)),
-    yaxis=dict(range=[0, 100], title="Crowd index", gridcolor="#EEF2EE", zeroline=False),
+    yaxis=dict(range=[0, 100], title="Crowd index", gridcolor="#F2ECEA", zeroline=False),
     xaxis=dict(showgrid=False, tickformat="%d %b"))
 st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
@@ -228,13 +268,13 @@ cols = st.columns(2, gap="medium")
 for i, t in enumerate(twins.itertuples()):
     region = ht.places.loc[t.place_id, "region_type"]
     img = photo(t.place_id)
-    g1, g2 = REGION_GRADIENTS.get(region, (FOREST, "#A7C4B1"))
-    bg = (f"background-image:linear-gradient(to top, rgba(0,0,0,.45), rgba(0,0,0,0) 55%), url('{img}')" if img
+    g1, g2 = REGION_GRADIENTS.get(region, (BLACK, WINE))
+    bg = (f"background-image:linear-gradient(to top, rgba(17,17,17,.55), rgba(17,17,17,0) 60%), url('{img}')" if img
           else f"background-image:linear-gradient(135deg,{g1},{g2})")
     tags = "".join(f'<span class="chip">{html.escape(tag)}</span>' for tag in (t.shared_tags or ["overall feel"]))
     card = f"""
-<div class="twin">
-  <div class="img" style="{bg}">
+<div class="twin rise" style="animation-delay:{0.08 * i + 0.1:.2f}s">
+  <div class="img"><div class="ph" style="{bg}"></div>
     <span class="rank">#{i + 1}</span><span class="drop">−{t.crowd_drop_pct:.0f}% crowd</span>
     <span class="region">{html.escape(str(region).replace("_", " "))}</span>
   </div>
@@ -277,11 +317,11 @@ if len(twins):
                       get_radius="r", radius_min_pixels=7, stroked=True, get_line_color=[255, 255, 255],
                       line_width_min_pixels=2, pickable=True),
             pdk.Layer("TextLayer", pts, get_position=["lon", "lat"], get_text="name", get_size=13,
-                      get_color=[20, 38, 31], get_pixel_offset=[0, -18], font_family="Inter"),
+                      get_color=[239, 231, 228], get_pixel_offset=[0, -18], font_family="Inter"),
         ],
         initial_view_state=pdk.ViewState(latitude=pts["lat"].mean(), longitude=pts["lon"].mean(), zoom=6, pitch=30),
         tooltip={"text": "{name}\n{info}"},
-        map_style="light",
+        map_style="dark",
     )
     st.pydeck_chart(deck, height=420)
 
