@@ -27,6 +27,12 @@ CCA Team Project, Software Engineering, BMS Institute of Technology and Manageme
 | Evaluation | `src/evaluate.py` | Precision@3 vs hand-labelled twins, crowd drop, Gini of simulated visits under top-twin and spread routing |
 | Tests | `tests/` | Data integrity and ranking checks (`python -m pytest -q`) |
 
+## Setup (Mac, easiest)
+
+Double-click `Run Hidden Twin.command`. The first time, it creates a virtual environment, installs the
+packages and starts the app; after that it just starts the app. If macOS says it can't be opened, right-click
+the file, choose Open, then Open again.
+
 ## Setup (Windows)
 
 ```bat
