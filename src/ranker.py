@@ -37,7 +37,9 @@ class HiddenTwin:
         self.index = PlaceIndex()
         self.forecaster = CrowdForecaster()
 
-    def find(self, query_id: str, start, end, k: int = 5, weights: Weights = Weights()) -> dict:
+    def find(self, query_id: str, start, end, k: int = 5, weights: Weights = Weights(),
+             max_km: float | None = None) -> dict:
+        """Top-k twins for a place and date range. max_km drops twins further than that by road."""
         q = self.places.loc[query_id]
         cands = self.index.search(query_id, CANDIDATES)
         ids = [query_id] + [c for c, _ in cands]
@@ -55,6 +57,8 @@ class HiddenTwin:
             if crowd_label(cc) == "overloaded":
                 continue
             dist = haversine_km(q.lat, q.lon, c.lat, c.lon) * ROAD_FACTOR
+            if max_km is not None and dist > max_km:
+                continue
             score = weights.sim * sim + weights.relief * (cq - cc) / 100 - weights.dist * min(dist, MAX_DIST_KM) / MAX_DIST_KM
             rows.append({
                 "place_id": cid, "name": c["name"], "state": c.state, "score": round(score, 3),
@@ -63,9 +67,32 @@ class HiddenTwin:
                 "shared_tags": sorted(q_tags & set(c.tags.split("|"))), "lat": c.lat, "lon": c.lon,
                 "description": c.description,
             })
-        twins = pd.DataFrame(rows).sort_values("score", ascending=False).head(k).reset_index(drop=True)
+        cols = ["place_id", "name", "state", "score", "similarity", "crowd", "label", "crowd_drop_pct",
+                "distance_km", "shared_tags", "lat", "lon", "description"]
+        twins = pd.DataFrame(rows, columns=cols).sort_values("score", ascending=False).head(k).reset_index(drop=True)
         return {"query": {"place_id": query_id, "name": q["name"], "crowd": round(cq, 1), "label": crowd_label(cq)},
                 "twins": twins}
+
+    def quieter_dates(self, place_id: str, start, end, search_days: int = 30) -> dict | None:
+        """Same-length trip window within +/- search_days with the lowest mean forecast crowd.
+
+        Lets users who really want the original place see when it is calmer.
+        """
+        start, end = pd.Timestamp(start), pd.Timestamp(end)
+        length = (end - start).days + 1
+        lo = max(start - pd.Timedelta(days=search_days), pd.Timestamp.today().normalize())
+        hi = end + pd.Timedelta(days=search_days)
+        fc = self.forecaster.predict([place_id], lo, hi).set_index("date")["crowd"]
+        rolling = fc.rolling(length).mean().dropna()      # indexed by window end date
+        if rolling.empty:
+            return None
+        best_end = rolling.idxmin()
+        best_start = best_end - pd.Timedelta(days=length - 1)
+        current = fc.loc[start:end].mean()
+        if best_start == start or rolling.min() >= current - 3:   # no meaningfully calmer window
+            return None
+        return {"start": best_start.date(), "end": best_end.date(), "crowd": round(float(rolling.min()), 1),
+                "label": crowd_label(rolling.min()), "current": round(float(current), 1)}
 
 
 if __name__ == "__main__":

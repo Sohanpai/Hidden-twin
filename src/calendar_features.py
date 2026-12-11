@@ -8,8 +8,8 @@ def build_calendar(dates: pd.DatetimeIndex) -> pd.DataFrame:
     dates = pd.DatetimeIndex(dates).normalize()
     years = sorted(set(dates.year) | {dates.year.min() - 1, dates.year.max() + 1})
     india = holidays.India(years=years)
-    # Karnataka/Kerala/TN state holidays matter too; add the big ones if supported
-    for sub in ("KA", "KL", "TN"):
+    # State holidays for every state the places cover; add the big ones if supported
+    for sub in ("KA", "KL", "TN", "AP", "MH", "GA"):
         try:
             india.update(holidays.India(subdiv=sub, years=years))
         except Exception:

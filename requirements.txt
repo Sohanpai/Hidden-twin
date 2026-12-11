@@ -12,3 +12,4 @@ faiss-cpu>=1.7
 torch
 open_clip_torch
 pillow
+pytest
